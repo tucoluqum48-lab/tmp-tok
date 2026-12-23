@@ -11,6 +11,7 @@ if pos and getattr(r, "status", 200) != 206:
     pos = 0
 total = int(r.headers.get("Content-Length") or 0) + pos
 print("resume from", pos, "total", total, flush=True)
+nxt = (pos // (256*1024*1024) + 1) * 256*1024*1024
 with open(dst, "ab" if pos else "wb") as f:
     while True:
         chunk = r.read(1024 * 256)
@@ -18,5 +19,8 @@ with open(dst, "ab" if pos else "wb") as f:
             break
         f.write(chunk)
         pos += len(chunk)
+        if pos >= nxt:
+            print("progress", pos, "/", total, flush=True)
+            nxt += 256*1024*1024
 print("DONE", os.path.getsize(dst), flush=True)
 PY
